@@ -11,17 +11,17 @@ import type {
 } from 'n8n-workflow';
 import { NodeApiError } from 'n8n-workflow';
 
-export const DEFAULT_BASE_URL = 'https://api.allgasnobrakes.ai/v1';
+export const DEFAULT_BASE_URL = 'https://api.allgas.ai/api/v1';
 
-type AgnbContext = IExecuteFunctions | ILoadOptionsFunctions | IHookFunctions | IWebhookFunctions;
+type AllgasContext = IExecuteFunctions | ILoadOptionsFunctions | IHookFunctions | IWebhookFunctions;
 
-export interface AgnbResponse {
+export interface AllgasResponse {
 	statusCode: number;
 	body: IDataObject;
 	headers: IDataObject;
 }
 
-export interface AgnbRequestOptions {
+export interface AllgasRequestOptions {
 	body?: IDataObject;
 	qs?: IDataObject;
 	headers?: IDataObject;
@@ -60,13 +60,13 @@ const hintFor = (statusCode: number, code: string, requiredScope?: string, retry
 	return undefined;
 };
 
-export async function agnbRequest(
-	this: AgnbContext,
+export async function allgasRequest(
+	this: AllgasContext,
 	method: IHttpRequestMethods,
 	path: string,
-	options: AgnbRequestOptions = {},
-): Promise<AgnbResponse> {
-	const credentials = await this.getCredentials('agnbApi');
+	options: AllgasRequestOptions = {},
+): Promise<AllgasResponse> {
+	const credentials = await this.getCredentials('allgasApi');
 	const base = String(credentials.baseUrl || DEFAULT_BASE_URL).replace(/\/+$/, '');
 	const request: IHttpRequestOptions = {
 		method,
@@ -79,7 +79,7 @@ export async function agnbRequest(
 	if (options.qs) request.qs = options.qs;
 	if (options.headers) request.headers = options.headers;
 
-	const response = (await this.helpers.httpRequestWithAuthentication.call(this, 'agnbApi', request)) as {
+	const response = (await this.helpers.httpRequestWithAuthentication.call(this, 'allgasApi', request)) as {
 		statusCode: number;
 		body: unknown;
 		headers?: IDataObject;
@@ -111,20 +111,12 @@ export const flatContact = (c: unknown): IDataObject => {
 	};
 };
 
-/** Webhook header names. Read these first. */
+/** Webhook header names. */
 export const WEBHOOK_HEADERS = {
 	signature: 'x-webhook-signature',
 	event: 'x-webhook-event',
 	delivery: 'x-webhook-delivery',
 	timestamp: 'x-webhook-timestamp',
-} as const;
-
-/** The older names for the same headers, sent alongside WEBHOOK_HEADERS until they are retired. */
-export const LEGACY_WEBHOOK_HEADERS = {
-	signature: 'x-finn-signature',
-	event: 'x-finn-event',
-	delivery: 'x-finn-delivery',
-	timestamp: 'x-finn-timestamp',
 } as const;
 
 const headerValue = (headers: IDataObject, name: string): string | undefined => {
@@ -136,11 +128,11 @@ const headerValue = (headers: IDataObject, name: string): string | undefined => 
 	return undefined;
 };
 
-/** A webhook header from the request: the neutral X-Webhook-* name first, then the older X-Finn-* name. */
+/** A webhook header from the request (X-Webhook-*). */
 export const webhookHeader = (headers: IDataObject, kind: keyof typeof WEBHOOK_HEADERS): string | undefined =>
-	headerValue(headers, WEBHOOK_HEADERS[kind]) ?? headerValue(headers, LEGACY_WEBHOOK_HEADERS[kind]);
+	headerValue(headers, WEBHOOK_HEADERS[kind]);
 
-/** Verifies X-Webhook-Signature / X-Finn-Signature (t=<unix>,v1=<hex>[,v1=<hex>]) over `${t}.${body}` with the endpoint secret. */
+/** Verifies X-Webhook-Signature (t=<unix>,v1=<hex>[,v1=<hex>]) over `${t}.${body}` with the endpoint secret. */
 export const signatureValid = (
 	secret: string | undefined,
 	header: string | undefined,

@@ -7,14 +7,14 @@ import type {
 
 export const API_VERSION = '2026-11-01';
 
-export class AgnbApi implements ICredentialType {
-	name = 'agnbApi';
+export class AllgasApi implements ICredentialType {
+	name = 'allgasApi';
 
-	displayName = 'Workspace API';
+	displayName = 'allgas API';
 
-	documentationUrl = 'https://www.allgasnobrakes.ai';
+	documentationUrl = 'https://www.allgas.ai';
 
-	icon = 'file:agnb.svg' as const;
+	icon = 'file:allgas.svg' as const;
 
 	properties: INodeProperties[] = [
 		{
@@ -24,7 +24,7 @@ export class AgnbApi implements ICredentialType {
 			typeOptions: { password: true },
 			default: '',
 			required: true,
-			placeholder: 'wsk_live_... (older keys: finn_live_...)',
+			placeholder: 'ag_live_...',
 			description:
 				'Your workspace API key, from Settings › API keys in your workspace. Needs crm:read and crm:write, operator:write to start agents, and admin:webhooks for the trigger.',
 		},
@@ -32,7 +32,7 @@ export class AgnbApi implements ICredentialType {
 			displayName: 'Base URL',
 			name: 'baseUrl',
 			type: 'string',
-			default: 'https://api.allgasnobrakes.ai/v1',
+			default: 'https://api.allgas.ai/api/v1',
 			description: 'The workspace public API v1. Change it only for staging or a self-hosted gateway.',
 		},
 	];
@@ -42,8 +42,6 @@ export class AgnbApi implements ICredentialType {
 		properties: {
 			headers: {
 				Authorization: '=Bearer {{$credentials.apiKey}}',
-				// Neutral header name. The API still accepts Finn-Version, but a request that
-				// sends both with different values is refused, so only Api-Version is sent.
 				'Api-Version': API_VERSION,
 				Accept: 'application/json',
 			},

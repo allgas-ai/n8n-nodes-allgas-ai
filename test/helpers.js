@@ -2,7 +2,7 @@
 
 const assert = require('node:assert/strict');
 
-const BASE = 'https://api.test.agnb/v1';
+const BASE = 'https://api.test/v1';
 
 /**
  * A fake n8n node context. `routes` is the HTTP the API answers, in order: { method, path, status, body, headers }.
@@ -17,10 +17,10 @@ const fakeContext = ({ params = {}, items = [{ json: {} }], routes = [], staticD
 		queue,
 		staticData,
 		responseLog,
-		getNode: () => ({ name: 'Agnb', type: 'n8n-nodes-agnb.agnb', typeVersion: 1, parameters: {} }),
+		getNode: () => ({ name: 'Allgas', type: 'n8n-nodes-allgas.allgas', typeVersion: 1, parameters: {} }),
 		getCredentials: async (name) => {
-			assert.equal(name, 'agnbApi');
-			return { apiKey: 'finn_live_test', baseUrl: `${BASE}/` };
+			assert.equal(name, 'allgasApi');
+			return { apiKey: 'ag_live_test', baseUrl: `${BASE}/` };
 		},
 		getInputData: () => items,
 		getNodeParameter: (name, _i, fallback) => {
@@ -45,7 +45,7 @@ const fakeContext = ({ params = {}, items = [{ json: {} }], routes = [], staticD
 		helpers: {
 			returnJsonArray: (rows) => rows.map((json) => ({ json })),
 			httpRequestWithAuthentication: async function (credentialType, options) {
-				assert.equal(credentialType, 'agnbApi');
+				assert.equal(credentialType, 'allgasApi');
 				calls.push(options);
 				const next = queue.shift();
 				assert.ok(next, `unexpected request ${options.method} ${options.url}`);

@@ -14,7 +14,7 @@ import { createHash } from 'crypto';
 import { contactFields, contactOperations } from './ContactDescription';
 import { agentFields, agentOperations, noteFields, noteOperations } from './NoteAgentDescription';
 import { campaignFields, campaignOperations } from './CampaignDescription';
-import { errorOf, agnbRequest, flatContact, keyValues, tagList } from './GenericFunctions';
+import { errorOf, allgasRequest, flatContact, keyValues, tagList } from './GenericFunctions';
 
 // Keeps the API errors (with their HTTP context) as they are; anything else becomes a NodeOperationError.
 const nodeError = (node: INode, error: unknown, itemIndex: number) =>
@@ -39,20 +39,20 @@ export const patchBody = (fields: IDataObject): IDataObject => {
 	return body;
 };
 
-export class Agnb implements INodeType {
+export class Allgas implements INodeType {
 	description: INodeTypeDescription = {
-		displayName: 'Workspace',
-		name: 'agnb',
-		icon: 'file:agnb.svg',
+		displayName: 'allgas',
+		name: 'allgas',
+		icon: 'file:allgas.svg',
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
 		description: 'Work with contacts, notes, Operator agents and calling campaigns in your workspace',
-		defaults: { name: 'Workspace' },
+		defaults: { name: 'allgas' },
 		usableAsTool: true,
 		inputs: [NodeConnectionTypes.Main],
 		outputs: [NodeConnectionTypes.Main],
-		credentials: [{ name: 'agnbApi', required: true }],
+		credentials: [{ name: 'allgasApi', required: true }],
 		properties: [
 			{
 				displayName: 'Resource',
@@ -87,7 +87,7 @@ export class Agnb implements INodeType {
 				for (let page = 0; page < 5; page++) {
 					const qs: IDataObject = { limit: 100 };
 					if (cursor) qs.cursor = cursor;
-					const response = await agnbRequest.call(this, 'GET', '/agents', { qs, allow: [403, 404] });
+					const response = await allgasRequest.call(this, 'GET', '/agents', { qs, allow: [403, 404] });
 					if (response.statusCode >= 400) break;
 					for (const a of (response.body.data as IDataObject[]) || []) {
 						const name = String(a.name || a.title || a.id);
@@ -100,7 +100,7 @@ export class Agnb implements INodeType {
 			},
 			// R4b D1: running campaigns that take new people (open: true).
 			async getOpenCampaigns(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
-				const response = await agnbRequest.call(this, 'GET', '/deployments', { qs: { limit: 100 }, allow: [403, 404] });
+				const response = await allgasRequest.call(this, 'GET', '/deployments', { qs: { limit: 100 }, allow: [403, 404] });
 				if (response.statusCode >= 400) return [];
 				return ((response.body.data as IDataObject[]) || [])
 					.filter((d) => d.open === true)
@@ -146,13 +146,13 @@ async function run(this: IExecuteFunctions, resource: string, operation: string,
 			if (!Object.keys(body).length) {
 				throw new NodeOperationError(this.getNode(), 'Fill in at least one field to update.', { itemIndex: i });
 			}
-			const response = await agnbRequest.call(this, 'PATCH', `/contacts/${id(contactId)}`, { body });
+			const response = await allgasRequest.call(this, 'PATCH', `/contacts/${id(contactId)}`, { body });
 			return [flatContact(response.body.contact)];
 		}
 
 		if (operation === 'get') {
 			const contactId = this.getNodeParameter('contactId', i) as string;
-			const response = await agnbRequest.call(this, 'GET', `/contacts/${id(contactId)}`);
+			const response = await allgasRequest.call(this, 'GET', `/contacts/${id(contactId)}`);
 			return [flatContact(response.body.contact)];
 		}
 
@@ -162,7 +162,7 @@ async function run(this: IExecuteFunctions, resource: string, operation: string,
 	if (resource === 'note' && operation === 'add') {
 		const contactId = this.getNodeParameter('contactId', i) as string;
 		const text = this.getNodeParameter('text', i) as string;
-		const response = await agnbRequest.call(this, 'POST', `/contacts/${id(contactId)}/notes`, { body: { text } });
+		const response = await allgasRequest.call(this, 'POST', `/contacts/${id(contactId)}/notes`, { body: { text } });
 		return [{ contact_id: contactId, ...((response.body.note as IDataObject) || response.body) }];
 	}
 
@@ -180,7 +180,7 @@ async function run(this: IExecuteFunctions, resource: string, operation: string,
 			.update(JSON.stringify([agentId, body, new Date().toISOString().slice(0, 10)]))
 			.digest('hex')
 			.slice(0, 40);
-		const response = await agnbRequest.call(this, 'POST', `/agents/${id(agentId)}/cases`, {
+		const response = await allgasRequest.call(this, 'POST', `/agents/${id(agentId)}/cases`, {
 			body,
 			headers: { 'Idempotency-Key': `n8n-case-${key}` },
 		});
@@ -202,7 +202,7 @@ async function run(this: IExecuteFunctions, resource: string, operation: string,
 		// A retry (retry-on-fail or a re-run) of the same add is answered once; the campaign also calls each person
 		// at most once, whatever the key.
 		const key = createHash('sha256').update(JSON.stringify([campaignId, contact])).digest('hex').slice(0, 40);
-		const response = await agnbRequest.call(this, 'POST', `/deployments/${id(campaignId)}/contacts`, {
+		const response = await allgasRequest.call(this, 'POST', `/deployments/${id(campaignId)}/contacts`, {
 			body: { contacts: [contact] },
 			headers: { 'Idempotency-Key': `n8n-campaign-contact-${key}` },
 		});
@@ -235,7 +235,7 @@ async function createOrUpdate(this: IExecuteFunctions, i: number): Promise<IData
 	if (present(fields.kind)) createBody.kind = fields.kind;
 	if (all.custom_fields) createBody.custom_fields = all.custom_fields;
 
-	const create = await agnbRequest.call(this, 'POST', '/contacts', { body: createBody, allow: [409] });
+	const create = await allgasRequest.call(this, 'POST', '/contacts', { body: createBody, allow: [409] });
 
 	let contactId: string;
 	let contact: IDataObject | undefined;
@@ -268,7 +268,7 @@ async function createOrUpdate(this: IExecuteFunctions, i: number): Promise<IData
 
 	if (Object.keys(patch).length || !contact) {
 		const hasPatch = Object.keys(patch).length > 0;
-		const response = await agnbRequest.call(this, hasPatch ? 'PATCH' : 'GET', `/contacts/${id(contactId)}`, {
+		const response = await allgasRequest.call(this, hasPatch ? 'PATCH' : 'GET', `/contacts/${id(contactId)}`, {
 			...(hasPatch ? { body: patch } : {}),
 		});
 		contact = response.body.contact as IDataObject;
@@ -288,7 +288,7 @@ async function search(this: IExecuteFunctions, i: number): Promise<IDataObject[]
 
 	const out: IDataObject[] = [];
 	for (let page = 1; out.length < limit; page++) {
-		const response = await agnbRequest.call(this, 'GET', '/contacts', { qs: { ...qs, page } });
+		const response = await allgasRequest.call(this, 'GET', '/contacts', { qs: { ...qs, page } });
 		const contacts = (response.body.contacts as IDataObject[]) || [];
 		for (const c of contacts) {
 			if (out.length >= limit) break;

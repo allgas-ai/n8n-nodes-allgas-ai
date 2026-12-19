@@ -98,7 +98,7 @@ export const contactFields: INodeProperties[] = [
 		type: 'string',
 		required: true,
 		default: '',
-		description: 'The contact ID, e.g. contact_id from the Workspace Trigger',
+		description: 'The contact ID, e.g. contact_id from the allgas Trigger',
 		displayOptions: show(['get', 'update']),
 	},
 	{

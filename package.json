@@ -1,26 +1,25 @@
 {
-  "name": "n8n-nodes-agnb",
-  "version": "0.2.0",
+  "name": "n8n-nodes-allgas-ai",
+  "version": "1.0.0",
   "description": "n8n community nodes for your workspace: contacts, notes, Operator agents and instant webhook triggers through the workspace public API v1.",
   "keywords": [
     "n8n-community-node-package",
-    "agnb",
-    "allgasnobrakes",
+    "allgas",
     "crm",
     "ai-employees"
   ],
   "license": "MIT",
-  "homepage": "https://www.allgasnobrakes.ai",
+  "homepage": "https://www.allgas.ai",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Hire-FinnAI/n8n-nodes-finn.git"
+    "url": "git+https://github.com/allgas-ai/n8n-nodes-allgas-ai.git"
   },
   "bugs": {
-    "url": "https://github.com/Hire-FinnAI/n8n-nodes-finn/issues"
+    "url": "https://github.com/allgas-ai/n8n-nodes-allgas-ai/issues"
   },
   "author": {
-    "name": "AGNB",
-    "email": "support@allgasnobrakes.ai"
+    "name": "allgas",
+    "email": "support@allgas.ai"
   },
   "main": "index.js",
   "scripts": {
@@ -38,11 +37,11 @@
   "n8n": {
     "n8nNodesApiVersion": 1,
     "credentials": [
-      "dist/credentials/AgnbApi.credentials.js"
+      "dist/credentials/AllgasApi.credentials.js"
     ],
     "nodes": [
-      "dist/nodes/Agnb/Agnb.node.js",
-      "dist/nodes/AgnbTrigger/AgnbTrigger.node.js"
+      "dist/nodes/Allgas/Allgas.node.js",
+      "dist/nodes/AllgasTrigger/AllgasTrigger.node.js"
     ]
   },
   "engines": {
