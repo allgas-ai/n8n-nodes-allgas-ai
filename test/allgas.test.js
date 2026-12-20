@@ -2,10 +2,10 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { Agnb } = require('../dist/nodes/Agnb/Agnb.node');
+const { Allgas } = require('../dist/nodes/Allgas/Allgas.node');
 const { fakeContext, done } = require('./helpers');
 
-const node = new Agnb();
+const node = new Allgas();
 const run = (ctx) => node.execute.call(ctx);
 const contact = (extra = {}) => ({ id: 'c1', name: 'Asha Rao', phones: ['+919812345678'], emails: ['asha@example.com'], stage: 'New', ...extra });
 
