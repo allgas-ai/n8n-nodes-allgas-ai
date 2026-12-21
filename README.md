@@ -1,8 +1,10 @@
 # n8n-nodes-allgas-ai
 
-n8n community nodes for [allgas](https://www.allgas.ai). They work through the allgas public API v1 and use an organization API key. They mirror the allgas Zapier app.
+n8n community nodes for [allgas](https://www.allgas.ai): work with contacts, notes, agents and campaigns, and start workflows from allgas events. They use the allgas public API v1 and an API key.
 
-Status: npm package `n8n-nodes-allgas-ai` (not yet published under this name). Not submitted to the n8n Creator Portal.
+## Install
+
+In n8n, open **Settings > Community nodes > Install** and enter `n8n-nodes-allgas-ai`. Then add an **Allgas API** credential with an API key from your allgas workspace (**Settings > API keys**).
 
 ## What it does
 
@@ -30,11 +32,11 @@ The allgas node sets `usableAsTool`, so an n8n AI Agent can use it as a tool.
   - `crm:read` and `crm:write` for contacts and notes
   - `operator:write` to start agents
   - `admin:webhooks` for the allgas Trigger
-- **Registry features:**
+- **Workspace features** (if one is off for you, ask support@allgas.ai):
   - `v1_webhooks` for the allgas Trigger. Without it, activating a workflow fails with `webhooks_api_not_enabled`.
   - `v1_agent_build` for the agent dropdown. Without it the list is empty and the user pastes an agent ID or uses an expression.
 - **Limits:**
-  - allgas allows 5 webhook endpoints per org. Each active workflow with a allgas Trigger uses one, however many events it picks. While n8n listens for a test event it uses one more for a short time.
+  - allgas allows 5 webhook endpoints per org. Each active workflow with an allgas Trigger uses one, however many events it picks. While n8n listens for a test event it uses one more for a short time.
   - API rate limits: reads 300 per minute, writes 120 per minute. A 429 becomes a node error that says when to retry.
 
 ## How the trigger works
@@ -70,15 +72,3 @@ mkdir -p ~/.n8n/custom && cd ~/.n8n/custom && npm link n8n-nodes-allgas-ai
 ```
 
 Then restart n8n. The allgas Trigger needs a public webhook URL that allgas can reach, such as n8n cloud or a tunnel.
-
-## Publish (manual steps for the user)
-
-1. **Check the package:**
-   - Settle the `author`, `homepage` and `license` fields in `package.json`.
-   - Replace the placeholder `allgas.svg` icons (in `credentials/`, `nodes/Allgas/` and `nodes/AllgasTrigger/`) with the real logo.
-   - Run the n8n linter (`npx @n8n/node-cli lint`, or the `eslint-plugin-n8n-nodes-base` rules from the starter) and fix what it finds.
-2. **Test against real allgas:** use a real key on an org with `v1_webhooks` on. Activate a allgas Trigger, check that one endpoint appears in the workspace, then deactivate it and check that the endpoint is gone. Confirm `api.allgas.ai/api/v1` answers.
-3. **Ship `form.submitted`:** merge and deploy backend #637 first, or remove the Form Submitted option before publishing.
-4. **Create the GitHub repo:** the repo is github.com/allgas-ai/n8n-nodes-allgas-ai; `repository` and `bugs` in `package.json` already point to it (the n8n verification checks them).
-5. **Publish to npm:** run `npm login` with the npm account that owns the package (2FA: `--auth-type=web`), then `npm publish --access public`. The name must start with `n8n-nodes-` and the keywords must include `n8n-community-node-package`; both are already set.
-6. **Optional, verified listing:** submit the package in the n8n Creator Portal so it shows up in n8n Cloud's node panel. That needs `npx @n8n/scan-community-package n8n-nodes-allgas-ai` to pass and no runtime dependencies (this package has none).
