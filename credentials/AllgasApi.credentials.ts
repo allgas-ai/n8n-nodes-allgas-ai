@@ -10,7 +10,7 @@ export const API_VERSION = '2026-11-01';
 export class AllgasApi implements ICredentialType {
 	name = 'allgasApi';
 
-	displayName = 'allgas API';
+	displayName = 'Allgas API';
 
 	documentationUrl = 'https://www.allgas.ai';
 

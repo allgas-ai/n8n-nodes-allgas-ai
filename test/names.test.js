@@ -42,7 +42,7 @@ test('node and credential names are allgas', () => {
 	assert.equal(new AllgasApi().name, 'allgasApi');
 	assert.equal(new Allgas().description.displayName, 'allgas');
 	assert.equal(new AllgasTrigger().description.displayName, 'allgas Trigger');
-	assert.equal(new AllgasApi().displayName, 'allgas API');
+	assert.equal(new AllgasApi().displayName, 'Allgas API');
 });
 
 test('icons carry no retired brand text', () => {
